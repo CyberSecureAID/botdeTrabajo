@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🤖 CIS v4 — DeFi Trading Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Scanline CRT overlay -->
+<div class="scanline"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════════════════════════ -->
+<div class="app-shell">
+
+  <!-- ── TOPBAR ───────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="logo">🤖 CIS<span>v4</span></div>
+
+    <div class="topbar-ticker">
+      <div class="ticker-item">
+        <span class="ticker-label">Price</span>
+        <span class="ticker-val" id="ticker-price">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">Trend</span>
+        <span class="ticker-val" id="ticker-trend">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">ATR</span>
+        <span class="ticker-val cyan" id="ticker-atr">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">EMA 50</span>
+        <span class="ticker-val" id="ema-50">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">EMA 80</span>
+        <span class="ticker-val" id="ema-80">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">EMA 160</span>
+        <span class="ticker-val" id="ema-160">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">EMA 320</span>
+        <span class="ticker-val" id="ema-320">—</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">Bar</span>
+        <span class="ticker-val yellow" id="bar-count">0</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="bot-dot" id="bot-indicator"></div>
+      <span class="bot-label" id="bot-label">BOT IDLE</span>
+      <span class="status-dot" id="wallet-status">⚪ Disconnected</span>
+      <button class="btn btn-cyan" id="wallet-btn">Connect Wallet</button>
+    </div>
+  </header>
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- Wallet -->
+    <div class="sidebar-section">
+      <div class="section-title">💳 Wallet</div>
+      <div class="wallet-card">
+        <div class="wallet-addr" id="wallet-info">Not connected</div>
+        <div class="wallet-bal" id="wallet-balance">0.0000 ETH</div>
+        <div class="wallet-usd" id="wallet-usd">≈ $0.00</div>
+        <div class="wallet-price" id="wallet-price">$— / ETH</div>
+      </div>
+      <div class="input-row">
+        <input type="number" id="deposit-amount" placeholder="Amount ETH" step="0.01" min="0">
+        <button class="btn btn-green btn-sm" id="deposit-btn">Deposit</button>
+        <button class="btn btn-red btn-sm" id="withdraw-btn">Withdraw</button>
+      </div>
+    </div>
+
+    <!-- Bot configuration -->
+    <div class="sidebar-section">
+      <div class="section-title">⚙️ Bot Config</div>
+
+      <div class="cfg-row">
+        <label>Mode</label>
+        <select id="cfg-mode">
+          <option value="auto">Auto Execute</option>
+          <option value="confirm">Signal Only</option>
+        </select>
+      </div>
+      <div class="cfg-row">
+        <label>Interval</label>
+        <select id="cfg-interval">
+          <option value="2000">2s</option>
+          <option value="3000" selected>3s</option>
+          <option value="5000">5s</option>
+          <option value="10000">10s</option>
+        </select>
+      </div>
+      <div class="cfg-row">
+        <label>ATR Period</label>
+        <input type="range" id="cfg-atr" min="1" max="20" value="2">
+        <span class="cfg-val" id="cfg-atr-val">2</span>
+      </div>
+      <div class="cfg-row">
+        <label>Multiplier</label>
+        <input type="range" id="cfg-mult" min="5" max="50" value="19" step="0.5">
+        <span class="cfg-val" id="cfg-mult-val">19</span>
+      </div>
+      <div class="cfg-row">
+        <label>Leverage</label>
+        <input type="range" id="cfg-lev" min="1" max="50" value="10">
+        <span class="cfg-val" id="cfg-lev-val">10</span>
+      </div>
+      <div class="cfg-row">
+        <label>TP1 %</label>
+        <input type="range" id="cfg-tp1" min="5" max="100" value="25">
+        <span class="cfg-val" id="cfg-tp1-val">25</span>
+      </div>
+      <div class="cfg-row">
+        <label>TP2 %</label>
+        <input type="range" id="cfg-tp2" min="10" max="200" value="50">
+        <span class="cfg-val" id="cfg-tp2-val">50</span>
+      </div>
+      <div class="cfg-row">
+        <label>SL %</label>
+        <input type="range" id="cfg-sl" min="5" max="100" value="50">
+        <span class="cfg-val" id="cfg-sl-val">50</span>
+      </div>
+      <div class="cfg-row">
+        <label>Size ETH</label>
+        <input type="range" id="cfg-size" min="0.01" max="5" value="0.1" step="0.01">
+        <span class="cfg-val" id="cfg-size-val">0.1</span>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn btn-green" id="bot-start" style="flex:1">▶ Start Bot</button>
+        <button class="btn btn-dim btn-sm" id="reset-pnl">↺</button>
+      </div>
+    </div>
+
+    <!-- Engine position -->
+    <div class="sidebar-section">
+      <div class="section-title">📡 Engine Position</div>
+      <div id="position-panel">
+        <div class="no-pos">⚠️ No active position</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="sidebar-section">
+      <div class="section-title">📊 Performance</div>
+      <div class="stat-grid">
+        <div class="stat-card wide">
+          <div class="label">TOTAL P&amp;L</div>
+          <div class="value" id="total-pnl">+0.00 USD</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">WINS</div>
+          <div class="value green" id="stat-wins">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">LOSSES</div>
+          <div class="value red" id="stat-losses">0</div>
+        </div>
+        <div class="stat-card wide">
+          <div class="label">WIN RATE</div>
+          <div class="value" id="stat-wr">—</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN AREA ─────────────────────────────────────────── -->
+  <main class="main-area">
+
+    <!-- Chart section -->
+    <div class="chart-section">
+      <div class="chart-header">
+        <span class="chart-symbol">ETH/USD</span>
+        <span class="chart-title">— Cycle Identification System v4</span>
+        <div class="chart-tf-btns">
+          <button class="tf-btn active">1m</button>
+          <button class="tf-btn">5m</button>
+          <button class="tf-btn">15m</button>
+          <button class="tf-btn">1h</button>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="price-canvas"></canvas>
+        <!-- EMA overlay labels -->
+        <div class="chart-overlay-info">
+          <span class="ema-tag" style="color:#01fe0a88">EMA50: <span id="ema-tag-50">—</span></span>
+          <span class="ema-tag" style="color:#00ccff88">EMA160: <span id="ema-tag-160">—</span></span>
+          <span class="ema-tag" style="color:#fbff0088">EMA320: <span id="ema-tag-320">—</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom panel -->
+    <div class="bottom-panel">
+
+      <!-- Order form -->
+      <div class="order-form-panel">
+        <h3>📋 New Order</h3>
+
+        <div class="form-group">
+          <label>ORDER TYPE</label>
+          <select id="order-type">
+            <option value="market">Market</option>
+            <option value="limit">Limit</option>
+            <option value="conditional">Conditional</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>SIDE</label>
+          <div class="side-toggle">
+            <button id="side-long-btn" class="active-long" onclick="setSide('long')">LONG</button>
+            <button id="side-short-btn" onclick="setSide('short')">SHORT</button>
+          </div>
+          <input type="hidden" id="order-side" value="long">
+        </div>
+
+        <div id="order-price-row" class="form-group hidden">
+          <label>PRICE</label>
+          <input type="number" id="order-price" placeholder="Leave blank = market price" step="0.01">
+        </div>
+
+        <div id="order-trigger-row" class="form-group hidden">
+          <label>TRIGGER % MOVE</label>
+          <input type="number" id="order-trigger-pct" placeholder="e.g. 2 = triggers at -2%" step="0.1" min="0">
+        </div>
+
+        <div id="order-trigger-ms-row" class="form-group hidden">
+          <label>TRIGGER AFTER (seconds)</label>
+          <input type="number" id="order-trigger-ms" placeholder="e.g. 30 = after 30s" step="1" min="0">
+        </div>
+
+        <div class="form-group">
+          <label>SIZE (ETH)</label>
+          <input type="number" id="order-size" value="0.1" step="0.01" min="0.001">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>TP1 %</label>
+            <input type="number" id="order-tp" value="25" step="1" min="1">
+          </div>
+          <div class="form-group">
+            <label>TP2 %</label>
+            <input type="number" id="order-tp2" value="50" step="1" min="1">
+          </div>
+          <div class="form-group">
+            <label>SL %</label>
+            <input type="number" id="order-sl" value="50" step="1" min="1">
+          </div>
+        </div>
+
+        <button class="btn btn-yellow" style="width:100%;margin-top:4px" id="place-order">
+          ⚡ Place Order
+        </button>
+
+        <div style="margin-top:8px;padding:8px;background:var(--bg3);border-radius:var(--radius);font-size:10px;color:var(--dim)">
+          ℹ️ Conditional orders: trigger by % price move OR by elapsed time (whichever occurs first).
+        </div>
+      </div>
+
+      <!-- Tables -->
+      <div class="tables-panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tab-active">Active Orders</button>
+          <button class="tab-btn" data-tab="tab-history">History</button>
+        </div>
+        <div class="tab-content">
+          <div class="tab-pane active" id="tab-active">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Type</th><th>Side</th><th>Entry</th><th>Size</th><th>Status</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="active-orders-body">
+                <tr><td colspan="7" class="empty-row">No active orders</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tab-pane" id="tab-history">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Side</th><th>Entry</th><th>Result</th><th>P&amp;L</th><th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr><td colspan="6" class="empty-row">No history yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="log-panel">
+        <div class="log-header">
+          <span class="log-title">📡 BOT LOG</span>
+          <button class="btn btn-dim btn-sm" onclick="document.getElementById('bot-log').innerHTML=''">CLR</button>
+        </div>
+        <div id="bot-log"></div>
+      </div>
+
+    </div><!-- /bottom-panel -->
+  </main>
+
+</div><!-- /app-shell -->
+
+<!-- ═══ SCRIPTS (order matters) ══════════════════════════════ -->
+<script src="js/engine.js"></script>
+<script src="js/wallet.js"></script>
+<script src="js/trading.js"></script>
+<script src="js/app.js"></script>
+
+<!-- Side-toggle helper (tiny, inline for clarity) -->
+<script>
+function setSide(side) {
+  document.getElementById('order-side').value = side;
+  document.getElementById('side-long-btn').className  = side === 'long'  ? 'active-long'  : '';
+  document.getElementById('side-short-btn').className = side === 'short' ? 'active-short' : '';
+}
+
+// Sync EMA overlay tags with ticker
+const _origUpdateTicker = typeof updateTickerUI !== 'undefined' ? updateTickerUI : null;
+// Patch after app.js loads
+document.addEventListener('DOMContentLoaded', () => {
+  // Extra: sync chart overlay EMA labels on each tick
+  if (window.Trading) {
+    Trading.on('tick', ({ result }) => {
+      const e = result.emas;
+      const t = v => isNaN(v) ? '—' : v.toFixed(1);
+      const el50  = document.getElementById('ema-tag-50');
+      const el160 = document.getElementById('ema-tag-160');
+      const el320 = document.getElementById('ema-tag-320');
+      if (el50)  el50.textContent  = t(e[0]);
+      if (el160) el160.textContent = t(e[3]);
+      if (el320) el320.textContent = t(e[4]);
+    });
+  }
+
+  // Timeframe buttons (cosmetic — in a real app this would change the data source)
+  document.querySelectorAll('.tf-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+});
+</script>
+
+</body>
+</html>
